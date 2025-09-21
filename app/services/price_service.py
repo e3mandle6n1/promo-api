@@ -1,5 +1,6 @@
 import logging
-from typing import IO, Union
+from datetime import date, timedelta
+from typing import IO, List, NamedTuple, Optional, Union
 
 import pandas as pd
 
@@ -7,6 +8,11 @@ logger = logging.getLogger(__name__)
 
 CsvSource = Union[str, IO[str]]
 OPEN_ENDED = pd.Timestamp("2262-04-11")
+
+
+class PriceResult(NamedTuple):
+    article_id: int
+    lowest_price: float
 
 
 class PriceService:
@@ -36,3 +42,28 @@ class PriceService:
         promo["StartDatumPromotie"] = pd.to_datetime(promo["StartDatumPromotie"])
         promo["EindDatumPromotie"] = pd.to_datetime(promo["EindDatumPromotie"])
         promo["VoorPrijs"] = pd.to_numeric(promo["VoorPrijs"])
+
+    def get_lowest_price_for_article(
+        self, article_id: int, on_date: date
+    ) -> Optional[float]:
+        window_start = on_date - timedelta(days=30)
+        regular = self.regular_prices_df
+        promo = self.promo_prices_df
+
+        regular_prices = regular.loc[
+            (regular["ArtikelNummer"] == article_id)
+            & (regular["IngangsDatumPrijs"].dt.date <= on_date)
+            & (regular["EindDatumPrijs"].dt.date >= window_start),
+            "Prijs",
+        ]
+        promo_prices = promo.loc[
+            (promo["ArtikelNummer"] == article_id)
+            & (promo["StartDatumPromotie"].dt.date <= on_date)
+            & (promo["EindDatumPromotie"].dt.date >= window_start),
+            "VoorPrijs",
+        ]
+
+        prices = pd.concat([regular_prices, promo_prices])
+        if prices.empty:
+            return None
+        return round(float(prices.min()), 2)
