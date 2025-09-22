@@ -1,8 +1,12 @@
 from datetime import date
+from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from app.models.price import ArticleLowestPriceResponse
+from app.models.price import (
+    AllArticlesLowestPriceResponse,
+    ArticleLowestPriceResponse,
+)
 from app.services.price_service import PriceService
 
 router = APIRouter()
@@ -10,6 +14,17 @@ router = APIRouter()
 
 def get_price_service(request: Request) -> PriceService:
     return request.app.state.prices
+
+
+@router.get(
+    "/articles/lowest-prices",
+    response_model=List[AllArticlesLowestPriceResponse],
+)
+def get_all_article_prices(
+    on_date: date,
+    service: PriceService = Depends(get_price_service),
+):
+    return service.get_lowest_prices_for_all_articles(on_date=on_date)
 
 
 @router.get(
