@@ -1,7 +1,7 @@
 from datetime import date
-from typing import List
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from app.models.price import (
     AllArticlesLowestPriceResponse,
@@ -21,10 +21,10 @@ def get_price_service(request: Request) -> PriceService:
     response_model=List[AllArticlesLowestPriceResponse],
 )
 def get_all_article_prices(
-    on_date: date,
+    on_date: Optional[date] = Query(None),
     service: PriceService = Depends(get_price_service),
 ):
-    return service.get_lowest_prices_for_all_articles(on_date=on_date)
+    return service.get_lowest_prices_for_all_articles(on_date=on_date or date.today())
 
 
 @router.get(
@@ -33,17 +33,18 @@ def get_all_article_prices(
 )
 def get_single_article_price(
     article_id: int,
-    on_date: date,
+    on_date: Optional[date] = Query(None),
     service: PriceService = Depends(get_price_service),
 ):
-    price = service.get_lowest_price_for_article(article_id, on_date=on_date)
+    query_date = on_date or date.today()
+    price = service.get_lowest_price_for_article(article_id, on_date=query_date)
     if price is None:
         raise HTTPException(
             status_code=404,
-            detail=f"No price for article {article_id} in the 30 days before {on_date}",
+            detail=f"No price for article {article_id} in the 30 days before {query_date}",
         )
     return ArticleLowestPriceResponse(
         article_id=article_id,
         lowest_price=price,
-        request_date=on_date,
+        request_date=query_date,
     )
