@@ -67,3 +67,21 @@ class PriceService:
         if prices.empty:
             return None
         return round(float(prices.min()), 2)
+
+    def get_lowest_prices_for_all_articles(self, on_date: date) -> List[PriceResult]:
+        article_ids = pd.unique(
+            pd.concat(
+                [
+                    self.regular_prices_df["ArtikelNummer"],
+                    self.promo_prices_df["ArtikelNummer"],
+                ]
+            )
+        )
+        results = []
+        for article_id in article_ids:
+            lowest = self.get_lowest_price_for_article(int(article_id), on_date)
+            if lowest is not None:
+                results.append(
+                    PriceResult(article_id=int(article_id), lowest_price=lowest)
+                )
+        return results
