@@ -1,0 +1,8 @@
+services:
+  api:
+    build: .
+    container_name: lowest-price-api
+    ports:
+      - "30303:30303"
+    volumes:
+      - ./data:/app/data:ro
