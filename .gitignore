@@ -7,3 +7,4 @@ __pycache__/
 # local price dumps (fixtures under data/fixtures/ are tracked)
 /data/verkoopprijzen.csv
 /data/promoties.csv
+.rewrite-staging/

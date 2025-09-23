@@ -1,7 +1,7 @@
 services:
   api:
     build: .
-    container_name: lowest-price-api
+    container_name: promo-api
     ports:
       - "30303:30303"
     volumes:

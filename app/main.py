@@ -19,7 +19,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Lowest Price API",
+    title="Promo API",
     description="30-day lowest article price from regular and promo CSVs.",
     version="1.0.0",
     lifespan=lifespan,

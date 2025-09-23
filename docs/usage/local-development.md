@@ -7,8 +7,8 @@ Docker Desktop, or Python 3.11+.
 ## Docker
 
 ```bash
-git clone https://github.com/e3mandle6n1/lowest-price-api.git
-cd lowest-price-api
+git clone https://github.com/e3mandle6n1/promo-api.git
+cd promo-api
 docker compose up --build
 ```
 
